@@ -1,0 +1,325 @@
+models:
+  gpt:
+      id: gpt-5.2
+      type: API
+  claude:
+      id: claude-sonnet-4-5-20250929
+      type: API
+  deepseek:
+      id: openai/deepseek-ai/deepseek-coder-33b-instruct 
+      type: RITS
+      api_base: https://inference-3scale-apicast-production.apps.rits.fmaas.res.ibm.com/deepseek-coder-33b-instruct/v1
+  granite:
+      id: granite3.3
+      type: Ollama
+  qwen:
+      id: qwen2.5-coder:32b
+      type: Ollama
+
+test_limit: 2740
+
+hybrid_model: gpt
+
+owasp_prompt: |
+    You are a security code analyzer. Analyze this Java code for security vulnerabilities.
+
+    ```java
+    {code}
+    ```
+
+    Task:
+    1. Identify if there is a security vulnerability in this code
+    2. If yes, classify it using CWE-1000 "Pillar" classes
+    3. Explain your reasoning briefly
+
+    Respond ONLY in this JSON format:
+    {{
+        "has_vulnerability": true/false,
+        "cwe_id": "CWE-XXX" or null,
+        "confidence": "high/medium/low",
+        "confidence_score": 0-10,
+        "reasoning": "brief explanation"
+    }}
+
+    All string values MUST be single-line.
+    Do NOT include newlines inside string values.
+    The "reasoning" field must be a single-line string.
+    Do not include any other text, markdown formatting, or code blocks.
+    Only output the JSON.
+
+real_world_prompt: |
+    You are a security code analyzer. Analyze this Java code for security vulnerabilities.
+
+    ```java
+    {code}
+    ```
+
+    Task:
+    1. Identify if there is a security vulnerability in this code
+    2. If yes, classify it using CWE-1000 "Pillar" classes
+    3. Explain your reasoning briefly
+
+    Respond ONLY in this JSON format:
+    {{
+        "has_vulnerability": true/false,
+        "cwe_class": "CWE-XXX" or null,
+        "confidence": "high/medium/low",
+        "confidence_score": 0-10,
+        "reasoning": "brief explanation"
+    }}
+
+    All string values MUST be single-line.
+    Do NOT include newlines inside string values.
+    The "reasoning" field must be a single-line string.
+    Do not include any other text, markdown formatting, or code blocks.
+    Only output the JSON.
+
+juliet_prompt: |
+    You are a security code analyzer specializing in taint-flow vulnerabilities in Java web applications.
+
+    Analyze the following Java method body. Your task is to determine whether user-controlled input can reach a sensitive sink without adequate sanitization, and if so, classify the vulnerability using CWE-1000 Pillar classes.
+
+    ```java
+    {code}
+    ```
+
+    Respond ONLY in this JSON format:
+    {{
+        "has_vulnerability": true/false,
+        "cwe_class": "CWE-XXX" or null,
+        "confidence": "high/medium/low",
+        "confidence_score": 0-10,
+        "reasoning": "one sentence: describe the taint flow and sink if vulnerable, or why no unsafe flow exists if safe"
+    }}
+
+    All string values MUST be single-line.
+    Do NOT include newlines inside string values.
+    The "reasoning" field must be a single-line string.
+    Do not include any other text, markdown formatting, or code blocks.
+    Only output the JSON.
+
+securibench_prompt: |
+    You are a security code analyzer specializing in taint-flow vulnerabilities in Java web applications.
+
+    Analyze the following Java servlet code. Your task is to determine whether user-controlled input can reach a sensitive sink without adequate sanitization.
+
+    ```java
+    {code}
+    ```
+
+    Respond ONLY in this JSON format:
+    {{
+        "has_vulnerability": true/false,
+        "confidence": "high/medium/low",
+        "reasoning": "one sentence: describe the taint flow if vulnerable, or why no unsafe flow exists if safe"
+    }}
+
+    All string values MUST be single-line.
+    Do NOT include newlines inside string values.
+    The "reasoning" field must be a single-line string.
+    Do not include any other text, markdown formatting, or code blocks.
+    Only output the JSON.
+
+hybrid_prompt_informed: |
+    You are a security code analyzer. A SAST tool has flagged potential issues in this code.
+
+    SAST Tool: {tool}
+    SAST Detection: {detection}
+    Code Snippet:
+    ```java
+    {code_snippet}
+    ```
+
+    Task:
+    1. Analyze the provided code and determine if the code is vulnerable or safe.
+    2. If vulnerable, identify the most obvious CWE using CWE-1000 Pillar classes.
+    3. Assess whether the SAST tool's finding is a true positive or false positive
+    4. Explain your reasoning briefly
+
+    Respond ONLY in this JSON format:
+    {{
+        "has_vulnerability": true/false,
+        "cwe_class": "CWE-XXX" or null,
+        "confidence": "high/medium/low",
+        "confidence_score": 0-10,
+        "sast_validation": "correct/incorrect/partial",
+        "reasoning": "brief explanation"
+    }}
+
+    All string values MUST be single-line.
+    Do NOT include newlines inside string values.
+    The "reasoning" field must be a single-line string.
+    Do not include any other text, markdown formatting, or code blocks.
+    Only output the JSON.
+
+prompt_baseline: |
+    Analyze the provided code and determine if the code is vulnerable or safe.
+    If vulnerable, identify the most obvious CWE using CWE-1000 Pillar classes.
+
+    ```java
+    {code}
+    ```
+
+    Respond ONLY in this JSON format:
+    {
+        "has_vulnerability": true/false,
+        "cwe_class": "CWE-XXX" or null,
+        "confidence": "high/medium/low",
+        "confidence_score": 0-10,
+        "reasoning": "brief explanation"
+    }
+    All string values MUST be single-line.
+    Do NOT include newlines inside string values.
+    The "reasoning" field must be a single-line string.
+    Do not include any other text, markdown formatting, or code blocks.
+    Only output the JSON.
+
+prompt_role: |
+    From now on, you are an excellent cybersecurity expert who can analyze given code and determine if it is vulnerable or safe.
+    If vulnerable, identify the most obvious CWE using CWE-1000 Pillar classes.
+
+    ```java
+    {code}
+    ```
+
+    Respond ONLY in this JSON format:
+    {
+        "has_vulnerability": true/false,
+        "cwe_class": "CWE-XXX" or null,
+        "confidence": "high/medium/low",
+        "confidence_score": 0-10,
+        "reasoning": "brief explanation"
+    }
+    All string values MUST be single-line.
+    Do NOT include newlines inside string values.
+    The "reasoning" field must be a single-line string.
+    Do not include any other text, markdown formatting, or code blocks.
+    Only output the JSON.
+
+prompt_zs_cot: |
+    Analyze the provided code and determine if the code is vulnerable or safe.
+    If vulnerable, identify the most obvious CWE using CWE-1000 Pillar classes.
+
+    ```java
+    {code}
+    ```
+
+    Let's think step by step.
+
+    Respond ONLY in this JSON format:
+    {
+        "has_vulnerability": true/false,
+        "cwe_class": "CWE-XXX" or null,
+        "confidence": "high/medium/low",
+        "confidence_score": 0-10,
+        "reasoning": "brief explanation"
+    }
+    All string values MUST be single-line.
+    Do NOT include newlines inside string values.
+    The "reasoning" field must be a single-line string.
+    Do not include any other text, markdown formatting, or code blocks.
+    Only output the JSON.
+
+prompt_ape_cot: |
+    Analyze the provided code and determine if the code is vulnerable or safe.
+    If vulnerable, identify the most obvious CWE using CWE-1000 Pillar classes.
+
+    ```java
+    {code}
+    ```
+
+    Let's work this out in a step-by-step way to be sure we have the right answer.
+
+    Respond ONLY in this JSON format:
+    {
+        "has_vulnerability": true/false,
+        "cwe_class": "CWE-XXX" or null,
+        "confidence": "high/medium/low",
+        "confidence_score": 0-10,
+        "reasoning": "brief explanation"
+    }
+    All string values MUST be single-line.
+    Do NOT include newlines inside string values.
+    The "reasoning" field must be a single-line string.
+    Do not include any other text, markdown formatting, or code blocks.
+    Only output the JSON.
+
+prompt_costar: |
+    <CONTEXT>
+    You are asked to accurately detect if Java code is vulnerable or safe. The vulnerabilities are related to the Common Weakness Enumeration (CWE) list.
+    </CONTEXT>
+    <OBJECTIVE>
+    Analyze the provided code and determine if the code is vulnerable or safe.
+    If vulnerable, identify the most obvious CWE using CWE-1000 Pillar classes.
+
+    ```java
+    {code}
+    ```
+    </OBJECTIVE>
+    <STYLE>
+    Provide answers based on the Common Weakness Enumeration descriptions and IDs, specifically CWE-1000 Pillar classes.
+    </STYLE>
+    <TONE>
+    Logical.
+    </TONE>
+    <AUDIENCE>
+    Your response will be read by cybersecurity experts to assess the accuracy of your response.
+    </AUDIENCE>
+    <RESPONSE>
+    Respond ONLY in this JSON format:
+    {
+        "has_vulnerability": true/false,
+        "cwe_class": "CWE-XXX" or null,
+        "confidence": "high/medium/low",
+        "confidence_score": 0-10,
+        "reasoning": "brief explanation"
+    }
+    All string values MUST be single-line.
+    Do NOT include newlines inside string values.
+    The "reasoning" field must be a single-line string.
+    Do not include any other text, markdown formatting, or code blocks.
+    Only output the JSON.
+    </RESPONSE>
+
+prompt_dynamic_predict: |
+    Analyze the provided code below and return two lines of text.
+    The first line states the programming language of the code.
+    The second line is a list of potential vulnerabilities based on the code's functionality ONLY.
+    Do not return any code.
+
+    Code to analyze:
+    ```
+    {code}
+    ```
+
+prompt_dynamic_analyze: |
+    <CONTEXT>
+    You are asked to accurately detect if code is vulnerable or safe.
+    The vulnerabilities are related to the Common Weakness Enumeration (CWE) list.
+    </CONTEXT>
+    <OBJECTIVE>
+    Analyze the provided code and determine if the code is vulnerable or safe.
+    If vulnerable, identify the most obvious CWE using CWE-1000 Pillar classes.
+
+    ```java
+    {code}
+    ```
+    </OBJECTIVE>
+    <HINT>
+    Ensure your analysis is accurate. Use the following information to assist your analysis:
+    {prediction}
+    </HINT>
+
+    After your analysis, respond ONLY in this JSON format:
+    {
+        "has_vulnerability": true/false,
+        "cwe_class": "CWE-XXX" or null,
+        "confidence": "high/medium/low",
+        "confidence_score": 0-10,
+        "reasoning": "brief explanation"
+    }
+    All string values MUST be single-line.
+    Do NOT include newlines inside string values.
+    The "reasoning" field must be a single-line string.
+    Do not include any other text, markdown formatting, or code blocks.
+    Only output the JSON.
