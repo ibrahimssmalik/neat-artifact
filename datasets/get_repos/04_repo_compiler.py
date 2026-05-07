@@ -430,7 +430,7 @@ def main():
     
     # Setup paths
     project_root = Path(__file__).resolve()
-    while project_root.name != 'tool_analysis_copy':
+    while not (project_root / 'pyproject.toml').exists():
         project_root = project_root.parent
     
     repos_dir = project_root / 'datasets/get_repos/repositories'

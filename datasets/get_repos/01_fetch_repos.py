@@ -195,12 +195,8 @@ class CVERepositoryFinder:
 def main():
     """Main function to run the CVE repository finder."""
     
-    # Configuration
-    project_head = 'tool_analysis_copy'
-
-    # Backtrack until reaching project root
     git_dataset_path = Path(__file__).resolve()
-    while git_dataset_path.name != project_head:
+    while not (git_dataset_path / 'pyproject.toml').exists():
         git_dataset_path = git_dataset_path.parent
 
     excel_file = git_dataset_path / 'datasets' / 'Real_world_vulnerability_dataset' / 'Real-world_benchmark.xlsx'

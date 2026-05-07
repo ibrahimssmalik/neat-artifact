@@ -144,12 +144,8 @@ def merge_with_github_urls(extracted_tags_csv, cve_details_csv, output_csv):
     return ready
 
 def main():
-    # Configuration
-    project_head = 'tool_analysis_copy'
-
-    # Backtrack until reaching project root
     git_dataset_path = Path(__file__).resolve()
-    while git_dataset_path.name != project_head:
+    while not (git_dataset_path / 'pyproject.toml').exists():
         git_dataset_path = git_dataset_path.parent
         
     # Paths to paper's data
